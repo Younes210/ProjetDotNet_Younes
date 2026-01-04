@@ -1,0 +1,88 @@
+<div class="scanner-container">
+  <div class="scanner-header">
+    <h2>📱 Scanner de billets</h2>
+    <p>Entrez le numéro du billet pour valider l'entrée</p>
+  </div>
+
+  <!-- Zone de scan -->
+  <div class="scan-zone">
+    <div class="input-group">
+      <input type="text"
+             [(ngModel)]="ticketNumber"
+             (keyup.enter)="scanTicket()"
+             placeholder="TKT-001-000051-20260104021641-7046"
+             [disabled]="scanning"
+             class="ticket-input">
+
+      <button (click)="scanTicket()"
+              [disabled]="scanning"
+              class="btn-scan">
+        {{ scanning ? '🔄 Validation...' : '✅ Valider' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Résultat du scan -->
+  <div *ngIf="result" class="result-container" [class.success]="result.success" [class.error]="!result.success">
+    <div class="result-icon">
+      {{ result.success ? '✅' : '❌' }}
+    </div>
+
+    <div class="result-content">
+      <h3>{{ result.message }}</h3>
+
+      <div *ngIf="result.success && result.ticket" class="ticket-details">
+        <div class="detail-row">
+          <span class="label">Numéro:</span>
+          <span class="value">{{ result.ticket.ticketNumber }}</span>
+        </div>
+
+        <div class="detail-row" *ngIf="result.ticket.reservation">
+          <span class="label">Client:</span>
+          <span class="value">{{ result.ticket.reservation.customerName }}</span>
+        </div>
+
+        <div class="detail-row" *ngIf="result.ticket.reservation?.event">
+          <span class="label">Événement:</span>
+          <span class="value">{{ result.ticket.reservation.event.name }}</span>
+        </div>
+
+        <div class="detail-row" *ngIf="result.ticket.scannedAt">
+          <span class="label">Scanné à:</span>
+          <span class="value">{{ result.ticket.scannedAt | date:'HH:mm:ss' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-close" (click)="clearResult()">
+      ✖ Fermer
+    </button>
+  </div>
+
+  <!-- Historique des scans -->
+  <div class="scan-history">
+    <h3>📋 Historique récent</h3>
+
+    <div *ngIf="recentScans.length === 0" class="empty-history">
+      Aucun scan effectué pour le moment.
+    </div>
+
+    <div *ngIf="recentScans.length > 0" class="history-list">
+      <div *ngFor="let scan of recentScans" class="history-item" [class.success]="scan.success" [class.error]="!scan.success">
+        <div class="history-icon">
+          {{ scan.success ? '✅' : '❌' }}
+        </div>
+
+        <div class="history-info">
+          <div class="history-ticket">{{ scan.ticketNumber }}</div>
+          <div class="history-time">{{ scan.timestamp | date:'HH:mm:ss' }}</div>
+        </div>
+
+        <div class="history-status">
+          <span *ngIf="scan.success">{{ scan.customerName }}</span>
+          <span *ngIf="!scan.success" class="error-text">{{ scan.error }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

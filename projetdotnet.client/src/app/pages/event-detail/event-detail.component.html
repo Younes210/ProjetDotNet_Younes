@@ -1,0 +1,68 @@
+<div class="page-container">
+
+  <!-- Carte principale -->
+  <div class="event-card" *ngIf="!loading && event">
+
+    <!-- Bouton retour -->
+    <button class="btn-back" (click)="goBack()">
+      ← Retour
+    </button>
+
+    <!-- Titre -->
+    <div class="event-header">
+      <h1>{{ event.name }}</h1>
+      <p class="description">{{ event.description }}</p>
+    </div>
+
+    <!-- Informations -->
+    <div class="event-info">
+      <div class="info-item">
+        <span class="icon">📅</span>
+        <div>
+          <span class="label">Date</span>
+          <span class="value">{{ event.date | date:'fullDate' }}</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <span class="icon">🕐</span>
+        <div>
+          <span class="label">Heure</span>
+          <span class="value">{{ event.date | date:'HH:mm' }}</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <span class="icon">📍</span>
+        <div>
+          <span class="label">Lieu</span>
+          <span class="value">{{ event.venueName }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bouton réserver -->
+    <button class="btn-reserve" (click)="reserver()" *ngIf="!showSeatMap">
+      🎫 Réserver mes places
+    </button>
+
+    <!-- Plan de salle -->
+    <div class="seat-section" *ngIf="showSeatMap">
+      <h2>Choisir mes places</h2>
+      <app-seat-map [eventId]="event.id"></app-seat-map>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error" *ngIf="error">
+    {{ error }}
+  </div>
+
+</div>

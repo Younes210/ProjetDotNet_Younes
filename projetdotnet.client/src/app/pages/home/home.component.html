@@ -1,0 +1,24 @@
+<h1>Galas de boxe</h1>
+
+<p>Bienvenue sur la plateforme de réservation de galas de boxe.</p>
+
+<!-- Ici tu affiches les galas venant de l'API -->
+<div *ngIf="loading">Chargement des galas...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div *ngIf="!loading && events.length === 0">
+  Aucun gala pour le moment.
+</div>
+
+<div class="events-grid" *ngIf="events.length > 0">
+  <div class="event-card"
+       *ngFor="let e of events"
+       [routerLink]="['/events', e.id]"
+       style="border:1px solid #444; padding:1rem; margin-bottom:1rem; border-radius:8px; cursor:pointer;">
+    <h2>{{ e.name }}</h2>
+    <p>{{ e.description }}</p>
+    <p><strong>Date :</strong> {{ e.date | date:'fullDate' }}</p>
+    <p><strong>Salle :</strong> {{ e.venueName }}</p>
+    <p style="color: #888;">Clique pour voir les détails</p>
+  </div>
+</div>

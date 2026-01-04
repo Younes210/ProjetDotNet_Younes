@@ -1,0 +1,129 @@
+<!-- ===================== TICKET ===================== -->
+<div class="ticket-container" *ngIf="!loading && ticket; else loadingTpl">
+
+  <div class="ticket-card">
+
+    <!-- ===== HEADER ===== -->
+    <div class="ticket-header">
+      <div class="ticket-icon">🎫</div>
+      <h1>BILLET ÉLECTRONIQUE</h1>
+      <p class="ticket-number">{{ ticket.ticketNumber }}</p>
+    </div>
+
+    <!-- ===== EVENT INFO ===== -->
+    <div class="ticket-section">
+      <h2>📅 Informations de l'événement</h2>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Événement :</span>
+          <span class="value">
+            {{ ticket.reservation?.event?.name || '—' }}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="label">Date :</span>
+          <span class="value">
+            {{ ticket.reservation?.event?.date | date:'fullDate' }}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="label">Heure :</span>
+          <span class="value">
+            {{ ticket.reservation?.event?.date | date:'HH:mm' }}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="label">Lieu :</span>
+          <span class="value">
+            {{ ticket.reservation?.event?.venueName || '—' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== QR CODE ===== -->
+    <div class="qr-section" *ngIf="qrCodeImage">
+      <h2>📱 Présentez ce QR Code à l'entrée</h2>
+
+      <div class="qr-container">
+        <img [src]="qrCodeImage"
+             alt="QR Code"
+             class="qr-code" />
+      </div>
+
+      <p class="qr-instruction">
+        Scannez ce code à l'entrée du gala
+      </p>
+    </div>
+
+    <!-- ===== SEATS ===== -->
+    <div class="ticket-section">
+      <h2>💺 Vos places</h2>
+
+      <div class="seats-list">
+        <div class="seat-badge"
+             *ngFor="let seat of ticket.reservation?.seats">
+          Rangée {{ seat.seat?.row }} - Place {{ seat.seat?.number }}
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CUSTOMER & PRICE ===== -->
+    <div class="ticket-section">
+      <div class="info-item">
+        <span class="label">Titulaire :</span>
+        <span class="value">
+          {{ ticket.reservation?.customerName }}
+        </span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Montant payé :</span>
+        <span class="value price">
+          {{ ticket.reservation?.totalPrice | number:'1.2-2' }} €
+        </span>
+      </div>
+    </div>
+    <div class="pdf-section">
+      <button class="btn-download-pdf" (click)="downloadPDF()">
+        📄 Télécharger le PDF
+      </button>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="ticket-footer">
+      <p>⚠️ Ce billet est personnel et non remboursable</p>
+      <p class="generated-at">
+        Généré le {{ ticket.generatedAt | date:'dd/MM/yyyy à HH:mm' }}
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== LOADING ===================== -->
+<ng-template #loadingTpl>
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement de votre billet...</p>
+  </div>
+</ng-template>
+
+<!-- ===================== ERROR ===================== -->
+<div class="error-container" *ngIf="error">
+  <div class="error-icon">❌</div>
+  <p>{{ error }}</p>
+
+  <div class="error-actions">
+    <button class="btn-secondary" (click)="goToMyReservations()">
+      📋 Mes réservations
+    </button>
+    <button class="btn-secondary" (click)="goHome()">
+      🏠 Retour à l'accueil
+    </button>
+  </div>
+</div>

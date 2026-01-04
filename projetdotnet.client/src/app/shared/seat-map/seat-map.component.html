@@ -1,0 +1,106 @@
+<div *ngIf="loading" class="loading">
+  Chargement des places...
+</div>
+
+<div *ngIf="error" class="error">
+  {{ error }}
+</div>
+
+<div *ngIf="!loading" class="arena-container">
+
+  <!-- ZONE VIP (Rouge) -->
+  <div class="zone-section" *ngIf="vipSeats.length > 0">
+    <h3 style="color: #e74c3c;">🔴 Zone VIP - 150€</h3>
+    <div class="seats-grid">
+      <div *ngFor="let seat of vipSeats"
+           class="seat"
+           [style.background-color]="getSeatColor(seat)"
+           [class.selected]="isSelected(seat)"
+           (click)="toggleSeat(seat)">
+        {{ seat.row }}-{{ seat.number }}
+      </div>
+    </div>
+  </div>
+
+  <!-- RING AU CENTRE -->
+  <div class="ring">
+    RING
+  </div>
+
+  <!-- ZONE PREMIUM (Orange) -->
+  <div class="zone-section" *ngIf="premiumSeats.length > 0">
+    <h3 style="color: #f39c12;">🟠 Zone Premium - 100€</h3>
+    <div class="seats-grid">
+      <div *ngFor="let seat of premiumSeats"
+           class="seat"
+           [style.background-color]="getSeatColor(seat)"
+           [class.selected]="isSelected(seat)"
+           (click)="toggleSeat(seat)">
+        {{ seat.row }}-{{ seat.number }}
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE STANDARD (Vert) -->
+  <div class="zone-section" *ngIf="standardSeats.length > 0">
+    <h3 style="color: #27ae60;">🟢 Zone Standard - 50€</h3>
+    <div class="seats-grid">
+      <div *ngFor="let seat of standardSeats"
+           class="seat"
+           [style.background-color]="getSeatColor(seat)"
+           [class.selected]="isSelected(seat)"
+           (click)="toggleSeat(seat)">
+        {{ seat.row }}-{{ seat.number }}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PANNEAU RÉCAP -->
+<div *ngIf="!loading" class="selection-panel">
+
+  <h3>Récapitulatif de vos places</h3>
+
+  <p *ngIf="selected.length === 0">
+    Aucune place sélectionnée pour l'instant.
+  </p>
+
+  <ul *ngIf="selected.length > 0">
+    <li *ngFor="let s of selected">
+      Rangée {{ s.row }} – Place {{ s.number }}
+      ({{ s.price | number:'1.0-2' }} €)
+    </li>
+  </ul>
+
+  <div class="total" *ngIf="selected.length > 0">
+    Total :
+    <strong>{{ totalPrice | number:'1.2-2' }} €</strong>
+  </div>
+
+  <button class="primary-btn"
+          [disabled]="selected.length === 0"
+          (click)="openConfirmDialog()">
+    Confirmer la réservation
+  </button>
+</div>
+
+<!-- MODALES -->
+<div class="modal-backdrop" *ngIf="showDialog">
+  <div class="modal">
+    <h2>Confirmer la réservation</h2>
+    <p>Vous allez réserver {{ selected.length }} place(s).</p>
+    <p>Total à payer : <strong>{{ totalPrice | number:'1.2-2' }} €</strong></p>
+    <button (click)="confirmReservation()">Valider</button>
+    <button (click)="showDialog = false">Annuler</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="confirmation">
+  <div class="modal">
+    <h2>Réservation confirmée 🎉</h2>
+    <p>Numéro de réservation : {{ confirmation.reservationId }}</p>
+    <p>Montant total : {{ confirmation.totalPrice | number:'1.2-2' }} €</p>
+    <button (click)="confirmation = null">Fermer</button>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+<div class="container">
+  <h1>📋 Mes Réservations</h1>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement de vos réservations...</p>
+  </div>
+
+  <div class="error" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="empty" *ngIf="!loading && reservations.length === 0">
+    <div class="empty-icon">🎫</div>
+    <p>Vous n'avez aucune réservation.</p>
+    <button class="btn-primary" routerLink="/">
+      Découvrir les événements
+    </button>
+  </div>
+
+  <div class="reservations-grid" *ngIf="!loading && reservations.length > 0">
+    <div class="reservation-card" *ngFor="let reservation of reservations">
+      <!-- Header -->
+      <div class="card-header">
+        <div class="event-info">
+          <h2>{{ reservation.eventName }}</h2>
+          <p class="event-date">📅 {{ reservation.eventDate | date:'fullDate' }}</p>
+          <p class="event-venue">📍 {{ reservation.venueName }}</p>
+        </div>
+        <div [class]="'status-badge ' + getStatusClass(reservation.status)">
+          {{ getStatusText(reservation.status) }}
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="card-body">
+        <div class="info-row">
+          <span class="label">Réservation #</span>
+          <span class="value">{{ reservation.reservationId }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">💺 Places</span>
+          <span class="value">{{ reservation.seats.length }} siège(s)</span>
+        </div>
+
+        <div class="seats-list">
+          <span *ngFor="let seat of reservation.seats" class="seat-tag">
+            {{ seat }}
+          </span>
+        </div>
+
+        <div class="info-row total">
+          <span class="label">Total</span>
+          <span class="value price">{{ reservation.totalPrice | number:'1.2-2' }} €</span>
+        </div>
+
+        <!-- Timer pour les réservations en cours -->
+        <div class="timer-alert" *ngIf="reservation.status === 'EnCours' && reservation.expiresAt">
+          ⏰ Expire le {{ reservation.expiresAt | date:'dd/MM/yyyy à HH:mm' }}
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <button class="btn-primary"
+                *ngIf="canViewTicket(reservation)"
+                (click)="viewTicket(reservation.reservationId)">
+          🎫 Voir mon billet
+        </button>
+
+        <button class="btn-secondary"
+                *ngIf="canCancel(reservation)"
+                (click)="cancelReservation(reservation.reservationId)">
+          ❌ Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<!-- src/app/pages/login/login.component.html -->
+
+<div class="auth-container">
+  <h1>Connexion</h1>
+
+  <form (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMessage" class="error">
+      {{ errorMessage }}
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email"
+             type="email"
+             [(ngModel)]="email"
+             name="email"
+             required />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Mot de passe</label>
+      <input id="password"
+             type="password"
+             [(ngModel)]="password"
+             name="password"
+             required />
+    </div>
+
+    <button type="submit" [disabled]="isLoading">
+      {{ isLoading ? 'Connexion...' : 'Se connecter' }}
+    </button>
+  </form>
+</div>

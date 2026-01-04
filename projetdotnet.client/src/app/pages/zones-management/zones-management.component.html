@@ -1,0 +1,79 @@
+<div class="zones-management">
+  <h3>🎨 Gestion des zones tarifaires</h3>
+
+  <!-- Résumé actuel -->
+  <div class="current-zones" *ngIf="!loading && zonesSummary.length > 0">
+    <h4>Configuration actuelle :</h4>
+    <div class="zones-grid">
+      <div *ngFor="let zone of zonesSummary" class="zone-card">
+        <div class="zone-name">{{ zone.zone }}</div>
+        <div class="zone-price">{{ zone.price | number:'1.2-2' }} €</div>
+        <div class="zone-rows">
+          Rangées : {{ zone.rows.join(', ') }}
+        </div>
+        <div class="zone-count">
+          {{ zone.totalSeats }} sièges
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire de modification -->
+  <div class="update-form">
+    <h4>Modifier les zones :</h4>
+
+    <!-- Presets rapides -->
+    <div class="presets">
+      <button class="btn-preset vip" (click)="selectPreset('vip')">
+        🔴 VIP (150€)
+      </button>
+      <button class="btn-preset premium" (click)="selectPreset('premium')">
+        🟠 Premium (100€)
+      </button>
+      <button class="btn-preset standard" (click)="selectPreset('standard')">
+        🟢 Standard (50€)
+      </button>
+    </div>
+
+    <!-- Formulaire détaillé -->
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Rangée de début</label>
+        <input type="number" [(ngModel)]="updateForm.rowStart" min="1">
+      </div>
+
+      <div class="form-group">
+        <label>Rangée de fin</label>
+        <input type="number" [(ngModel)]="updateForm.rowEnd" min="1">
+      </div>
+
+      <div class="form-group">
+        <label>Zone</label>
+        <select [(ngModel)]="updateForm.zone">
+          <option value="VIP">VIP</option>
+          <option value="Premium">Premium</option>
+          <option value="Standard">Standard</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Prix (€)</label>
+        <input type="number" [(ngModel)]="updateForm.price" min="0" step="0.01">
+      </div>
+    </div>
+
+    <button class="btn-update" (click)="updateZones()" [disabled]="loading">
+      {{ loading ? '⏳ Mise à jour...' : '✅ Mettre à jour les zones' }}
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    Chargement...
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+</div>

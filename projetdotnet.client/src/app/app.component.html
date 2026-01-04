@@ -1,0 +1,28 @@
+<!-- src/app/app.component.html -->
+
+<nav class="top-nav">
+  <a routerLink="/">Accueil</a>
+
+  <!-- Lien admin visible seulement si Admin -->
+  <a routerLink="/dashboard" *ngIf="auth.isAdmin">📊 Dashboard</a>
+  <span class="spacer"></span>
+
+  <ng-container *ngIf="auth.isLoggedIn; else loggedOut">
+    <span class="welcome">
+      Bonjour {{ (auth.currentUser$ | async)?.name }}
+      ({{ auth.role }})
+    </span>
+    <button (click)="logout()">Déconnexion</button>
+    <a routerLink="/my-reservations">📋 Mes Réservations</a>
+  </ng-container>
+
+  <ng-template #loggedOut>
+    <a routerLink="/login">Connexion</a>
+    <a routerLink="/register">Inscription</a>
+  </ng-template>
+</nav>
+
+<!-- 🔥 ICI : affichage des pages (Home, Login, Register, Event, etc.) -->
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

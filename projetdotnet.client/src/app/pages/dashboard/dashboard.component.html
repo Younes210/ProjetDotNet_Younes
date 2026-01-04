@@ -1,0 +1,224 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>📊 Dashboard {{ isAdmin ? 'Admin' : 'Organisateur' }}</h1>
+    <button class="btn-refresh" (click)="refreshData()">
+      🔄 Actualiser
+    </button>
+  </div>
+
+  <!-- Navigation par onglets -->
+  <div class="tabs">
+    <button [class.active]="activeTab === 'overview'"
+            (click)="changeTab('overview')">
+      📊 Vue d'ensemble
+    </button>
+
+    <button [class.active]="activeTab === 'events'"
+            (click)="changeTab('events')">
+      🎫 Événements
+    </button>
+
+    <button [class.active]="activeTab === 'scanner'"
+            (click)="changeTab('scanner')">
+      📱 Scanner
+    </button>
+
+    <button *ngIf="isAdmin"
+            [class.active]="activeTab === 'management'"
+            (click)="changeTab('management')">
+      ⚙️ Gestion
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+
+  <!-- ONGLET: VUE D'ENSEMBLE -->
+  <div *ngIf="activeTab === 'overview' && !loading" class="tab-content">
+
+    <!-- Stats globales (Admin uniquement) -->
+    <div *ngIf="isAdmin && globalStats" class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🎫</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ globalStats.totalEvents }}</div>
+          <div class="stat-label">Événements totaux</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ globalStats.activeEvents }}</div>
+          <div class="stat-label">Événements actifs</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ globalStats.paidReservations }}</div>
+          <div class="stat-label">Réservations payées</div>
+        </div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ globalStats.totalRevenue | number:'1.2-2' }} €</div>
+          <div class="stat-label">Revenu total</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🎟️</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ globalStats.totalTickets }}</div>
+          <div class="stat-label">Billets générés</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">✔️</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ globalStats.validatedTickets }}</div>
+          <div class="stat-label">Billets validés</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats de l'événement sélectionné -->
+    <div *ngIf="eventStats" class="event-stats-section">
+      <h2>{{ eventStats.eventName }}</h2>
+      <p class="event-date">📅 {{ eventStats.eventDate | date:'fullDate' }} - 📍 {{ eventStats.venueName }}</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💺</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ eventStats.paidSeats }} / {{ eventStats.totalSeats }}</div>
+            <div class="stat-label">Places vendues</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ (eventStats.paidSeats / eventStats.totalSeats * 100) | number:'1.0-0' }}%</div>
+            <div class="stat-label">Taux d'occupation</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ eventStats.paidReservations }}</div>
+            <div class="stat-label">Réservations payées</div>
+          </div>
+        </div>
+
+        <div class="stat-card highlight">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <div class="stat-value">{{ eventStats.totalRevenue | number:'1.2-2' }} €</div>
+            <div class="stat-label">Revenu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Réservations récentes -->
+      <div class="recent-reservations">
+        <h3>📋 Réservations récentes</h3>
+        <div class="reservations-table">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Places</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Billet</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let res of eventStats.recentReservations">
+                <td>{{ res.reservationId }}</td>
+                <td>{{ res.customerName }}</td>
+                <td>{{ res.createdAt | date:'short' }}</td>
+                <td>{{ res.seatsCount }}</td>
+                <td>{{ res.totalPrice | number:'1.2-2' }} €</td>
+                <td>
+                  <span [class]="'badge badge-' + res.status.toLowerCase()">
+                    {{ res.status }}
+                  </span>
+                </td>
+                <td>
+                  <span *ngIf="res.ticketNumber" class="ticket-number">
+                    {{ res.ticketNumber }}
+                  </span>
+                  <span *ngIf="!res.ticketNumber">-</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET: ÉVÉNEMENTS -->
+  <div *ngIf="activeTab === 'events' && !loading" class="tab-content">
+    <h2>🎫 Tous les événements</h2>
+
+    <div class="events-grid">
+      <div *ngFor="let event of events"
+           class="event-card"
+           [class.selected]="selectedEvent?.id === event.id"
+           (click)="selectEvent(event)">
+
+        <div class="event-header">
+          <h3>{{ event.name }}</h3>
+          <span class="event-date">{{ event.date | date:'dd/MM/yyyy' }}</span>
+        </div>
+
+        <p class="event-venue">📍 {{ event.venueName }}</p>
+
+        <div class="event-stats-mini">
+          <div class="stat-mini">
+            <span class="label">Places vendues:</span>
+            <span class="value">{{ event.soldSeats }} / {{ event.totalSeats }}</span>
+          </div>
+          <div class="stat-mini">
+            <span class="label">Taux:</span>
+            <span class="value">{{ event.occupancyRate | number:'1.0-0' }}%</span>
+          </div>
+          <div class="stat-mini">
+            <span class="label">Revenu:</span>
+            <span class="value">{{ event.revenue | number:'1.2-2' }} €</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET: SCANNER -->
+  <div *ngIf="activeTab === 'scanner' && !loading" class="tab-content">
+    <app-ticket-scanner></app-ticket-scanner>
+  </div>
+
+  <!-- ONGLET: GESTION (Admin uniquement) -->
+  <div *ngIf="activeTab === 'management' && !loading && isAdmin" class="tab-content">
+    <app-events-management (eventChanged)="refreshData()"></app-events-management>
+  </div>
+</div>
